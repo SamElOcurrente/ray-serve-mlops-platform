@@ -1,0 +1,10 @@
+FROM rayproject/ray:2.40.0-py311
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+USER ray
+WORKDIR /home/ray/app
+COPY --chown=ray pyproject.toml README.md ./
+COPY --chown=ray src ./src
+RUN pip install --no-cache-dir . scikit-learn
+COPY --chown=ray serve_config.yaml docker/ray-entrypoint.sh ./
+ENTRYPOINT ["bash", "ray-entrypoint.sh"]

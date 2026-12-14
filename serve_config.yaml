@@ -1,0 +1,27 @@
+# Deployed with: serve deploy serve_config.yaml   (see docker/ray-entrypoint.sh)
+proxy_location: EveryNode
+http_options:
+  host: 0.0.0.0
+  port: 8000
+
+applications:
+  - name: mlserve
+    route_prefix: /
+    import_path: mlserve.app:build_app
+    args:
+      model_uri: models:/demo-classifier@production
+    deployments:
+      - name: ModelServer
+        max_ongoing_requests: 64
+        autoscaling_config:
+          min_replicas: 1
+          max_replicas: 4
+          target_ongoing_requests: 16
+          upscale_delay_s: 10
+          downscale_delay_s: 120
+        user_config:
+          model_uri: models:/demo-classifier@production
+      - name: Gateway
+        num_replicas: 2
+      - name: InferenceTracker
+        num_replicas: 1
